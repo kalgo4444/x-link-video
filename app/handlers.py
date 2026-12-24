@@ -28,7 +28,7 @@ TOO_LARGE_TEXT = 'This video is larger than 50 MB and cannot be sent.'
 DOWNLOAD_ERROR_TEXT = 'Could not download this video. Please try again.'
 UNEXPECTED_ERROR_TEXT = 'Something went wrong. Please try again.'
 
-DOWNLOAD_SEMAPHORE = asyncio.Semaphore(2)
+DOWNLOAD_SEMAPHORE = asyncio.Semaphore(1)
 logger = logging.getLogger(__name__)
 router = Router()
 

@@ -12,7 +12,7 @@ RUN useradd --create-home --user-group bot
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --no-compile -r requirements.txt
 
 COPY app ./app
 

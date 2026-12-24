@@ -26,16 +26,18 @@ yt-dlp + ffmpeg.
 - `app/handlers.py`: `/start`, text messages. Valid URL -> send status,
   download via `asyncio.to_thread` inside `TemporaryDirectory` (so files are
   cleaned up), send each file with `answer_video(supports_streaming=True)`,
-  delete status. Downloads are limited by an `asyncio.Semaphore(2)`. Maps
-  `NoVideoError`, `TooLargeError`, `DownloadError` to short messages and
-  logs tracebacks.
+  delete status. Downloads are limited by an `asyncio.Semaphore(1)` to keep
+  CPU/RAM low. Maps `NoVideoError`, `TooLargeError`, `DownloadError` to short
+  messages and logs tracebacks.
 - `app/urls.py`: `extract_post_url` only accepts `x.com` / `twitter.com`
   post status URLs and returns an `https://x.com/...` URL. Pass only these
   validated URLs to yt-dlp.
-- `app/downloader.py`: synchronous `download(url, dest_dir)`. Prefers
-  H.264/AAC MP4 at max 720p; if any file exceeds 50 MB, deletes it and
-  retries at 480p; still too large raises `TooLargeError`. No media raises
-  `NoVideoError`; other yt-dlp failures become `DownloadError`.
+- `app/downloader.py`: synchronous `download(url, dest_dir)`. Prefers a
+  single combined H.264/AAC MP4 at max 720p to avoid ffmpeg; falls back to
+  merging separate streams with ffmpeg limited to 1 thread. If any file
+  exceeds 50 MB, deletes it and retries at 480p; still too large raises
+  `TooLargeError`. No media raises `NoVideoError`; other yt-dlp failures
+  become `DownloadError`.
 
 ## Constraints
 
@@ -46,4 +48,4 @@ yt-dlp + ffmpeg.
   downloads until the `yt-dlp` pin is bumped.
 - Docker image uses `python:3.14-slim`, installs `ffmpeg`, runs as non-root
   `bot` user; `compose.yaml` uses `env_file: .env`, `restart: unless-stopped`,
-  and publishes no ports.
+  `mem_limit: 512m`, `cpus: 1.0`, and publishes no ports.

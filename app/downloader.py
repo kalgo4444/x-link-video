@@ -25,13 +25,13 @@ class TooLargeError(DownloadError):
 
 
 def _format_selector(max_height: int) -> str:
-    return (
+    return '/'.join([
+        f'best[ext=mp4][vcodec^=avc1][acodec^=mp4a][height<={max_height}]',
+        f'best[ext=mp4][height<={max_height}]',
         f'bestvideo[vcodec^=avc1][height<={max_height}]'
-        f'+bestaudio[acodec^=mp4a]/'
-        f'best[vcodec^=avc1][height<={max_height}]/'
-        f'bestvideo[height<={max_height}]+bestaudio/'
-        f'best[height<={max_height}]'
-    )
+        f'+bestaudio[acodec^=mp4a]',
+        f'bestvideo[height<={max_height}]+bestaudio',
+    ])
 
 
 def _download_once(url: str, dest_dir: Path, max_height: int) -> list[Path]:
@@ -40,6 +40,7 @@ def _download_once(url: str, dest_dir: Path, max_height: int) -> list[Path]:
         'merge_output_format': 'mp4',
         'outtmpl': str(dest_dir / '%(id)s-%(autonumber)s.%(ext)s'),
         'socket_timeout': SOCKET_TIMEOUT,
+        'postprocessor_args': {'ffmpeg': ['-threads', '1']},
         'quiet': True,
         'no_warnings': True,
         'noprogress': True,

@@ -3,3 +3,5 @@ services:
     build: .
     env_file: .env
     restart: unless-stopped
+    mem_limit: 512m
+    cpus: 1.0
